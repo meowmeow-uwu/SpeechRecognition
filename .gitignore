@@ -1,11 +1,17 @@
-temp/
+# Môi trường ảo & cache Python
 venv/
+.venv/
 __pycache__/
-.svn/
-.idea/
-build/
-dist/
-~$*
-~*.*
+*.py[cod]
+.ipynb_checkpoints/
+
+# Bỏ qua toàn bộ file âm thanh thô trong thư mục data/
+data/**/*.wav
+data/**/*.WAV
+!data/**/.gitkeep
+
+# File tạm hệ điều hành / IDE
 .DS_Store
-.~*
+Thumbs.db
+.vscode/
+.idea/
