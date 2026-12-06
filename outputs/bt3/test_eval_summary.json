@@ -1,0 +1,22 @@
+{
+  "task": "BT3",
+  "test_exposure": "LOCKED_1SHOT_INTEGRATED_007A",
+  "test_dir": "data/NguyenAmKiemThu-16k",
+  "model_dir": "models/bt3",
+  "config": {
+    "n_mfcc": 13,
+    "n_states": 4,
+    "n_mixes": 1,
+    "cmvn": "none",
+    "seed": 42
+  },
+  "accuracy_pct": 92.8571,
+  "macro_f1_pct": 92.9135,
+  "worst_class_recall_pct": 85.7143,
+  "n_correct": 65,
+  "n_total": 70,
+  "n_speakers": 14,
+  "worst_speaker_acc_pct": 40.0,
+  "runtime_sec": 11.9372,
+  "ms_per_file": 170.53
+}

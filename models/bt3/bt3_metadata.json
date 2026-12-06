@@ -1,0 +1,45 @@
+{
+  "task": "BT3",
+  "selected_tag": "007A_LOCKED_CV",
+  "pipeline": "src/core STE+ZCR VAD + full_speech librosa MFCC + SafeBakisHMM",
+  "n_mfcc": 13,
+  "n_states": 4,
+  "n_mixes": 1,
+  "cmvn": "none",
+  "n_iter": 100,
+  "tol": 0.0001,
+  "min_covar": 0.001,
+  "seed": 42,
+  "n_train_speakers": 28,
+  "n_train_files": 140,
+  "vowels": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "model_files": {
+    "a": "models/bt3/model_a.pkl",
+    "e": "models/bt3/model_e.pkl",
+    "i": "models/bt3/model_i.pkl",
+    "o": "models/bt3/model_o.pkl",
+    "u": "models/bt3/model_u.pkl"
+  },
+  "em_iterations": {
+    "a": 28,
+    "e": 33,
+    "i": 13,
+    "o": 37,
+    "u": 37
+  },
+  "em_final_loglik": {
+    "/a/": -56821.962,
+    "/e/": -54773.295,
+    "/i/": -52026.626,
+    "/o/": -55015.067,
+    "/u/": -50425.93
+  },
+  "selected_cv_accuracy_pct": 91.4286,
+  "total_train_runtime_sec": 983.419
+}
