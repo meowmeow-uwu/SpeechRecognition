@@ -1,0 +1,4 @@
+﻿Feature,Distance Metric,Correct,Total,Accuracy (%)
+FFT (N_FFT=512),Euclidean,62,70,88.57
+"MVDR (p=12, N_FFT=512)",Euclidean,61,70,87.14
+"MVDR (p=16, N_FFT=512)",Euclidean,62,70,88.57
