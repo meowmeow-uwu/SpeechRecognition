@@ -1,4 +1,4 @@
-"""BT1 extensions: MVDR spectral estimation (Murthi & Rao, 2000) evaluation."""
+"""BT1 extensions: MVDR spectral estimation and distance metric ablation."""
 
 from __future__ import annotations
 
@@ -67,22 +67,116 @@ def extract_mvdr_vector(
     sr: int = 16000,
     order: int = 12,
     n_fft: int = 512,
+    power: bool = False,
+    max_freq_hz: float | None = None,
 ) -> np.ndarray:
-    """Extract an L2-normalized average MVDR magnitude envelope over stable frames."""
+    """Extract normalized average MVDR magnitude or power spectrum over stable frames."""
     frames = frame_signal(y_stable, sr=sr, frame_ms=25.0, hop_ms=10.0)
     spectra = np.array(
-        [np.sqrt(compute_mvdr_frame_power(fr, order=order, n_fft=n_fft)) for fr in frames],
+        [compute_mvdr_frame_power(fr, order=order, n_fft=n_fft) for fr in frames],
         dtype=np.float64,
     )
+    if not power:
+        spectra = np.sqrt(spectra)
+
+    if max_freq_hz is not None:
+        cutoff_bin = int(round(max_freq_hz * n_fft / sr)) + 1
+        spectra = spectra[:, :cutoff_bin]
+
+    if power:
+        spectra = spectra / np.maximum(np.sum(spectra, axis=1, keepdims=True), 1e-12)
+        vec = np.mean(spectra, axis=0)
+        return vec / np.maximum(float(np.sum(vec)), 1e-12)
+
     vec = np.mean(spectra, axis=0)
     norm = float(np.linalg.norm(vec))
-    if norm > 1e-12:
-        vec = vec / norm
-    return vec
+    return vec / norm if norm > 1e-12 else vec
 
 
-def _euclidean_distance(a: np.ndarray, b: np.ndarray) -> float:
+def extract_fft_power_vector(
+    y_stable: np.ndarray,
+    sr: int = 16000,
+    n_fft: int = 512,
+    max_freq_hz: float | None = None,
+) -> np.ndarray:
+    """Extract L1-normalized average FFT power spectrum |X[k]|^2 over stable frames."""
+    frames = frame_signal(y_stable, sr=sr, frame_ms=25.0, hop_ms=10.0)
+    win = np.hamming(frames.shape[1])
+    power_frames = np.abs(np.fft.fft(frames * win[np.newaxis, :], n=n_fft, axis=1)) ** 2
+    if max_freq_hz is not None:
+        cutoff_bin = int(round(max_freq_hz * n_fft / sr)) + 1
+        power_frames = power_frames[:, :cutoff_bin]
+    power_frames = power_frames / np.maximum(
+        np.sum(power_frames, axis=1, keepdims=True), 1e-12
+    )
+    vec = np.mean(power_frames, axis=0)
+    return vec / np.maximum(float(np.sum(vec)), 1e-12)
+
+
+def euclidean_distance(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.linalg.norm(a - b))
+
+
+def cosine_distance(a: np.ndarray, b: np.ndarray) -> float:
+    denom = float(np.linalg.norm(a) * np.linalg.norm(b))
+    return float(1.0 - np.dot(a, b) / max(denom, 1e-12))
+
+
+def manhattan_distance(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.sum(np.abs(a - b)))
+
+
+def itakura_saito_distance(p_test: np.ndarray, p_ref: np.ndarray) -> float:
+    """Itakura-Saito divergence on power spectra: mean(P/Q - log(P/Q) - 1)."""
+    pa = np.maximum(p_test, 1e-12)
+    pb = np.maximum(p_ref, 1e-12)
+    ratio = pa / pb
+    return float(np.mean(ratio - np.log(ratio) - 1.0))
+
+
+DISTANCE_METRICS: dict[str, Callable[[np.ndarray, np.ndarray], float]] = {
+    "Euclidean": euclidean_distance,
+    "Cosine": cosine_distance,
+    "Manhattan (L1)": manhattan_distance,
+    "Itakura-Saito": itakura_saito_distance,
+}
+
+
+def build_sample_extractor(
+    feature_key: str,
+    n_fft: int,
+    power: bool,
+    max_freq_hz: float | None = None,
+) -> Callable[[VowelSample], np.ndarray]:
+    """Create a sample-to-vector extractor for FFT or MVDR configurations."""
+
+    def _extract(sample: VowelSample) -> np.ndarray:
+        y_act, _ = extract_speech_segment(sample.signal, sr=sample.sr)
+        y_stb = get_stable_region(y_act)
+        if feature_key == "fft":
+            if power:
+                return extract_fft_power_vector(
+                    y_stb, sr=sample.sr, n_fft=n_fft, max_freq_hz=max_freq_hz
+                )
+            vec = extract_fft_vector(y_stb, sr=sample.sr, n_fft=n_fft)
+            if max_freq_hz is not None:
+                cutoff_bin = int(round(max_freq_hz * n_fft / sample.sr)) + 1
+                vec = vec[:cutoff_bin]
+                norm = float(np.linalg.norm(vec))
+                vec = vec / norm if norm > 1e-12 else vec
+            return vec
+
+        order = int(feature_key.split("_p")[1])
+        return extract_mvdr_vector(
+            y_stb,
+            sr=sample.sr,
+            order=order,
+            n_fft=n_fft,
+            power=power,
+            max_freq_hz=max_freq_hz,
+        )
+
+    return _extract
 
 
 def evaluate_spectral_method(
@@ -90,8 +184,9 @@ def evaluate_spectral_method(
     test_samples: list[VowelSample],
     extractor: Callable[[VowelSample], np.ndarray],
     method_name: str,
-    metric_name: str = "Euclidean",
-    dist_fn: Callable[[np.ndarray, np.ndarray], float] = _euclidean_distance,
+    band_label: str,
+    metric_name: str,
+    dist_fn: Callable[[np.ndarray, np.ndarray], float],
 ) -> tuple[dict[str, object], dict[str, np.ndarray]]:
     """Build 5 vowel prototypes from train and evaluate matching on test."""
     grouped: dict[str, list[np.ndarray]] = defaultdict(list)
@@ -118,6 +213,7 @@ def evaluate_spectral_method(
     correct_count = sum(1 for r in records if r["true"] == r["pred"])
     row = {
         "Feature": method_name,
+        "Band": band_label,
         "Distance Metric": metric_name,
         "Correct": correct_count,
         "Total": len(records),
@@ -177,7 +273,7 @@ def plot_fft_vs_mvdr(
 
 
 def main() -> None:
-    """Run MVDR spectral estimation ablation (p in {12, 16}) vs FFT baseline."""
+    """Run MVDR and distance metric ablation experiments for BT1."""
     n_fft = 512
     output_dir = Path("outputs/bt1")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -185,52 +281,77 @@ def main() -> None:
     train_samples = load_vowel_dataset("data/NguyenAmHuanLuyen-16k", target_sr=16000)
     test_samples = load_vowel_dataset("data/NguyenAmKiemThu-16k", target_sr=16000)
 
-    def _fft_ext(sample: VowelSample) -> np.ndarray:
-        y_act, _ = extract_speech_segment(sample.signal, sr=sample.sr)
-        return extract_fft_vector(get_stable_region(y_act), sr=sample.sr, n_fft=n_fft)
+    feature_configs = [
+        ("fft", f"FFT (N_FFT={n_fft})"),
+        ("mvdr_p12", f"MVDR (p=12, N_FFT={n_fft})"),
+        ("mvdr_p16", f"MVDR (p=16, N_FFT={n_fft})"),
+    ]
 
-    def _mvdr_ext(order: int) -> Callable[[VowelSample], np.ndarray]:
-        def _extract(sample: VowelSample) -> np.ndarray:
-            y_act, _ = extract_speech_segment(sample.signal, sr=sample.sr)
-            return extract_mvdr_vector(
-                get_stable_region(y_act), sr=sample.sr, order=order, n_fft=n_fft
+    rows: list[dict[str, object]] = []
+    saved_protos: dict[str, dict[str, np.ndarray]] = {}
+
+    for feat_key, feat_label in feature_configs:
+        for metric_name, dist_fn in DISTANCE_METRICS.items():
+            use_power = metric_name == "Itakura-Saito"
+            ext = build_sample_extractor(feat_key, n_fft=n_fft, power=use_power)
+            row, protos = evaluate_spectral_method(
+                train_samples=train_samples,
+                test_samples=test_samples,
+                extractor=ext,
+                method_name=feat_label,
+                band_label="0-8000 Hz (Full)",
+                metric_name=metric_name,
+                dist_fn=dist_fn,
             )
+            rows.append(row)
+            if metric_name == "Euclidean":
+                saved_protos[feat_key] = protos
 
-        return _extract
+        # Also evaluate Itakura-Saito restricted to the 0-4000 Hz vowel formant band
+        ext_4k = build_sample_extractor(
+            feat_key, n_fft=n_fft, power=True, max_freq_hz=4000.0
+        )
+        row_4k, _ = evaluate_spectral_method(
+            train_samples=train_samples,
+            test_samples=test_samples,
+            extractor=ext_4k,
+            method_name=feat_label,
+            band_label="0-4000 Hz (Formant)",
+            metric_name="Itakura-Saito",
+            dist_fn=itakura_saito_distance,
+        )
+        rows.append(row_4k)
 
-    fft_row, fft_protos = evaluate_spectral_method(
-        train_samples, test_samples, _fft_ext, f"FFT (N_FFT={n_fft})"
-    )
-    mvdr12_row, mvdr12_protos = evaluate_spectral_method(
-        train_samples, test_samples, _mvdr_ext(12), f"MVDR (p=12, N_FFT={n_fft})"
-    )
-    mvdr16_row, mvdr16_protos = evaluate_spectral_method(
-        train_samples, test_samples, _mvdr_ext(16), f"MVDR (p=16, N_FFT={n_fft})"
-    )
-
-    rows = [fft_row, mvdr12_row, mvdr16_row]
     save_summary_table(rows, output_dir / "ablation_bt1.csv")
 
     for row in rows:
         print(
-            f"  {row['Feature']:26s} | {row['Distance Metric']:10s}: "
+            f"  {row['Feature']:24s} | {row['Band']:19s} | {row['Distance Metric']:14s}: "
             f"{row['Correct']}/{row['Total']} ({row['Accuracy (%)']:.2f}%)"
         )
 
-    best_mvdr_order, best_mvdr_protos = (
-        (16, mvdr16_protos)
-        if float(mvdr16_row["Accuracy (%)"]) >= float(mvdr12_row["Accuracy (%)"])
-        else (12, mvdr12_protos)
+    mvdr16_acc = next(
+        float(r["Accuracy (%)"])
+        for r in rows
+        if r["Feature"] == f"MVDR (p=16, N_FFT={n_fft})" and r["Distance Metric"] == "Euclidean"
     )
+    mvdr12_acc = next(
+        float(r["Accuracy (%)"])
+        for r in rows
+        if r["Feature"] == f"MVDR (p=12, N_FFT={n_fft})" and r["Distance Metric"] == "Euclidean"
+    )
+    best_order = 16 if mvdr16_acc >= mvdr12_acc else 12
+    best_mvdr_key = f"mvdr_p{best_order}"
+
     plot_fft_vs_mvdr(
-        fft_protos=fft_protos,
-        mvdr_protos=best_mvdr_protos,
+        fft_protos=saved_protos["fft"],
+        mvdr_protos=saved_protos[best_mvdr_key],
         sr=16000,
         n_fft=n_fft,
-        mvdr_order=best_mvdr_order,
+        mvdr_order=best_order,
         save_path=output_dir / "fft_vs_mvdr.png",
     )
-    print(f"[BT1-Ext] Saved fft_vs_mvdr.png and ablation_bt1.csv to {output_dir.resolve()}")
+    print(f"[BT1-Ext] Saved complete ablation_bt1.csv and fft_vs_mvdr.png to {output_dir.resolve()}")
 
 
 if __name__ == "__main__":
