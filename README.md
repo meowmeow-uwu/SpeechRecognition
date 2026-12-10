@@ -16,8 +16,8 @@ Hệ thống nhận dạng tiếng nói không phụ thuộc người nói (Spea
 ## 1. Dữ liệu Thực nghiệm
 
 * **Bộ dữ liệu Nguyên âm (BT1 – BT3):**
-  * `data/NguyenAmHuanLuyen-16k/`: **30 speakers** (30 thư mục con $\times$ 5 nguyên âm = **150 file `.wav`**).
-  * `data/NguyenAmKiemThu-16k/`: **13 speakers** (13 thư mục con $\times$ 5 nguyên âm = **65 file `.wav`**).
+  * `data/NguyenAmHuanLuyen-16k/`: **28 speakers** (28 thư mục con $\times$ 5 nguyên âm = **140 file `.wav`**).
+  * `data/NguyenAmKiemThu-16k/`: **14 speakers** (14 thư mục con $\times$ 5 nguyên âm = **70 file `.wav`**).
 * **Bộ dữ liệu Từ đơn rời rạc (BT4):**
   * `data/BT4_Words_Train/`: **20 speakers** (`A` – `T`, mỗi speaker 52 từ) kèm file ánh xạ nhãn `TextLabels`.
   * Tập kiểm thử BT4: GV cung cấp đầu buổi thi để chạy đánh giá tại chỗ.
@@ -33,8 +33,8 @@ SpeechRecognition/
 ├── requirements.txt                # Danh sách thư viện Python
 │
 ├── data/                           # Chỉ commit .gitkeep, KHÔNG push file .wav lên GitHub
-│   ├── NguyenAmHuanLuyen-16k/      # 30 thư mục speaker (150 file train)
-│   ├── NguyenAmKiemThu-16k/        # 13 thư mục speaker (65 file test)
+│   ├── NguyenAmHuanLuyen-16k/      # 28 thư mục speaker (140 file train)
+│   ├── NguyenAmKiemThu-16k/        # 14 thư mục speaker (70 file test)
 │   └── BT4_Words_Train/            # 20 thư mục speaker (A -> T) + file TextLabels
 │
 ├── src/
@@ -42,7 +42,7 @@ SpeechRecognition/
 │   │   ├── __init__.py
 │   │   ├── vad.py                  # Phân đoạn tiếng nói / khoảng lặng (STE + ZCR) & lấy 1/3 giữa
 │   │   ├── features.py             # Trích xuất FFT (512/1024/2048) & MFCC (13/26/39 chiều)
-│   │   ├── dataset_vowels.py       # Nạp động 30 thư mục train / 13 thư mục test kèm speaker_id
+│   │   ├── dataset_vowels.py       # Nạp động 28 thư mục train / 14 thư mục test kèm speaker_id
 │   │   ├── metrics.py              # Tính Accuracy, xuất bảng log Đúng/Sai từng file ra CSV
 │   │   └── plotting.py             # Vẽ 5 vector đặc trưng, đường hội tụ EM, Confusion Matrix
 │   │
@@ -54,8 +54,8 @@ SpeechRecognition/
 │   │   └── run_bt2.py
 │   │
 │   ├── bt3_hmm_vowels/             # [TV2] Thực nghiệm BT3 (HMM 5 nguyên âm)
-│   │   ├── hmm_train.py            # GroupKFold 5-fold (24 train / 6 val), vẽ EM, re-train 30 spk
-│   │   └── hmm_predict.py          # Nạp models/bt3/model_*.pkl, chấm 13 spk test (65 file)
+│   │   ├── hmm_train.py            # GroupKFold 5-fold (28 speakers), vẽ EM, re-train 28 spk
+│   │   └── hmm_predict.py          # Nạp models/bt3/model_*.pkl, chấm 14 spk test (70 file)
 │   │
 │   └── bt4_hmm_words/              # [TV3] Thực nghiệm BT4 (HMM 52 từ đơn + Script thi)
 │       ├── dataset_words.py        # Đọc 20 speakers A-T & ánh xạ nhãn từ TextLabels
@@ -79,8 +79,8 @@ SpeechRecognition/
 
 | Thành viên  | Nhánh Git            | Thư mục sở hữu độc quyền                                                                                                     | Nhiệm vụ Code & Thực nghiệm                                                                                                                                                                                                                                                 | Nhiệm vụ Báo cáo & Slide                                                                                                                                                        |
 | :------------ | :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **TV1** | `feat/core-bt1-bt2` | • `src/core/{vad,features,dataset_vowels}.py`• `src/bt1_fft/`• `src/bt2_mfcc_kmeans/`• `outputs/bt1/`, `outputs/bt2/` | • Xây dựng VAD (STE + ZCR), trích xuất FFT/MFCC, loader 30/13 speakers.• Chạy thực nghiệm BT1 ($N_{\text{FFT}} = 512, 1024, 2048$).• Chạy thực nghiệm BT2 baseline & nâng cao K-Means ($K = 2, 3, 4, 5$).                                                     | • Viết mục Tiền xử lý + BT1 + BT2 (step-by-step, biểu đồ 5 vector, bảng accuracy, confusion matrix).• Ghép và căn chỉnh tổng thể Báo cáo PDF ($\le 20$ trang). |
-| **TV2** | `feat/utils-bt3`    | • `src/core/{metrics,plotting}.py`• `src/bt3_hmm_vowels/`• `models/bt3/`, `outputs/bt3/`                                 | • Xây dựng module xuất log Đúng/Sai từng file và vẽ Confusion Matrix highlight max đúng/sai.• Chạy lưới `GroupKFold(5)` trên 30 speakers cho BT3 ($3 \times 3 \times 3 = 27$ cấu hình), vẽ hội tụ EM, re-train và chấm 65 file test.                 | • Viết mục BT3 (bảng chọn siêu tham số CV, đường hội tụ EM, confusion matrix test).• Thiết kế khung Slide PDF (căn chuẩn 20 phút thuyết trình).                 |
+| **TV1** | `feat/core-bt1-bt2` | • `src/core/{vad,features,dataset_vowels}.py`• `src/bt1_fft/`• `src/bt2_mfcc_kmeans/`• `outputs/bt1/`, `outputs/bt2/` | • Xây dựng VAD (STE + ZCR), trích xuất FFT/MFCC, loader 28/14 speakers.• Chạy thực nghiệm BT1 ($N_{\text{FFT}} = 512, 1024, 2048$).• Chạy thực nghiệm BT2 baseline & nâng cao K-Means ($K = 2, 3, 4, 5$).                                                     | • Viết mục Tiền xử lý + BT1 + BT2 (step-by-step, biểu đồ 5 vector, bảng accuracy, confusion matrix).• Ghép và căn chỉnh tổng thể Báo cáo PDF ($\le 20$ trang). |
+| **TV2** | `feat/utils-bt3`    | • `src/core/{metrics,plotting}.py`• `src/bt3_hmm_vowels/`• `models/bt3/`, `outputs/bt3/`                                 | • Xây dựng module xuất log Đúng/Sai từng file và vẽ Confusion Matrix highlight max đúng/sai.• Chạy lưới `GroupKFold(5)` trên 28 speakers cho BT3 ($3 \times 3 \times 3 = 27$ cấu hình), vẽ hội tụ EM, re-train và chấm 70 file test.                 | • Viết mục BT3 (bảng chọn siêu tham số CV, đường hội tụ EM, confusion matrix test).• Thiết kế khung Slide PDF (căn chuẩn 20 phút thuyết trình).                 |
 | **TV3** | `feat/bt4-words`    | • `src/bt4_hmm_words/`• `models/bt4/`, `outputs/bt4/`                                                                       | • Xây dựng parser đọc 20 speakers (`A`–`T`) và file `TextLabels`.• Huấn luyện HMM 39 chiều cho 52 từ, tối ưu `nStates` và `nMixes` ($1..3$), lưu 52 file `.pkl` vào `models/bt4/`.• Hoàn thiện `hmm_predict.py --test_dir` cho buổi thi. | • Viết mục BT4 + hướng dẫn chạy test tại chỗ.• Kiểm tra chéo toàn bộ số liệu giữa code, báo cáo và slide; chạy diễn tập demo ngày thi.                      |
 
 ---
@@ -176,9 +176,9 @@ pip install -r requirements.txt
   ```
 * **Bài 3 (Nhận dạng nguyên âm — MFCC & HMM):**
   ```bash
-  # Bước 1: Chạy GroupKFold CV (30 speakers), vẽ hội tụ EM và re-train mô hình tối ưu
+  # Bước 1: Chạy GroupKFold CV (28 speakers), vẽ hội tụ EM và re-train mô hình tối ưu
   python -m src.bt3_hmm_vowels.hmm_train
-  # Bước 2: Đánh giá trên tập kiểm thử (13 speakers - 65 file)
+  # Bước 2: Đánh giá trên tập kiểm thử (14 speakers - 70 file)
   python -m src.bt3_hmm_vowels.hmm_predict --test_dir data/NguyenAmKiemThu-16k
   ```
 * **Bài 4 (Nhận dạng 52 từ đơn rời rạc — MFCC 39 chiều & HMM):**
