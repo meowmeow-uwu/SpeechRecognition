@@ -58,11 +58,11 @@ SpeechRecognition/
 │   │   └── hmm_predict.py          # Nạp models/bt3/model_*.pkl, chấm 14 spk test (70 file)
 │   │
 │   └── bt4_hmm_words/              # [TV3] Thực nghiệm BT4 (HMM 52 từ đơn + Script thi)
-│       ├── dataset_words.py        # Đọc 20 speakers A-T & ánh xạ nhãn từ TextLabels
-│       ├── hmm_train.py            # Tinh chỉnh nStates, nMixes (1..3), re-train & lưu 52 .pkl
+│       ├── dataset.py              # Đọc 20 speakers A-T & ánh xạ nhãn từ TextLabels
+│       ├── hmm_train.py            # Khảo sát nStates và nMixes, huấn luyện lại và lưu model.npz
 │       └── hmm_predict.py          # Nhận --test_dir để chạy chấm trực tiếp đầu buổi thi
 │
-├── models/                         # Lưu trọng số HMM tối ưu đã huấn luyện (.pkl)
+├── models/                         # Lưu trọng số HMM tối ưu đã huấn luyện
 │   ├── bt3/                        # model_a.pkl ... model_u.pkl
 │   └── bt4/                        # 52 file model_<tu>.pkl
 │
@@ -81,7 +81,7 @@ SpeechRecognition/
 | :------------ | :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **TV1** | `feat/core-bt1-bt2` | • `src/core/{vad,features,dataset_vowels}.py`• `src/bt1_fft/`• `src/bt2_mfcc_kmeans/`• `outputs/bt1/`, `outputs/bt2/` | • Xây dựng VAD (STE + ZCR), trích xuất FFT/MFCC, loader 28/14 speakers.• Chạy thực nghiệm BT1 ($N_{\text{FFT}} = 512, 1024, 2048$).• Chạy thực nghiệm BT2 baseline & nâng cao K-Means ($K = 2, 3, 4, 5$).                                                     | • Viết mục Tiền xử lý + BT1 + BT2 (step-by-step, biểu đồ 5 vector, bảng accuracy, confusion matrix).• Ghép và căn chỉnh tổng thể Báo cáo PDF ($\le 20$ trang). |
 | **TV2** | `feat/utils-bt3`    | • `src/core/{metrics,plotting}.py`• `src/bt3_hmm_vowels/`• `models/bt3/`, `outputs/bt3/`                                 | • Xây dựng module xuất log Đúng/Sai từng file và vẽ Confusion Matrix highlight max đúng/sai.• Chạy lưới `GroupKFold(5)` trên 28 speakers cho BT3 ($3 \times 3 \times 3 = 27$ cấu hình), vẽ hội tụ EM, re-train và chấm 70 file test.                 | • Viết mục BT3 (bảng chọn siêu tham số CV, đường hội tụ EM, confusion matrix test).• Thiết kế khung Slide PDF (căn chuẩn 20 phút thuyết trình).                 |
-| **TV3** | `feat/bt4-words`    | • `src/bt4_hmm_words/`• `models/bt4/`, `outputs/bt4/`                                                                       | • Xây dựng parser đọc 20 speakers (`A`–`T`) và file `TextLabels`.• Huấn luyện HMM 39 chiều cho 52 từ, tối ưu `nStates` và `nMixes` ($1..3$), lưu 52 file `.pkl` vào `models/bt4/`.• Hoàn thiện `hmm_predict.py --test_dir` cho buổi thi. | • Viết mục BT4 + hướng dẫn chạy test tại chỗ.• Kiểm tra chéo toàn bộ số liệu giữa code, báo cáo và slide; chạy diễn tập demo ngày thi.                      |
+| **TV3** | `feat/bt4-dat`    | • `src/bt4_hmm_words/`• `models/bt4/`, `outputs/bt4/`                                                                       | • Xây dựng parser đọc 20 speakers (`A`–`T`) và file `TextLabels`.• Huấn luyện HMM 39 chiều cho 52 từ, tối ưu `nStates` và `nMixes` ($1..3$), lưu 52 mô hình vào `models/bt4/model.npz`.• Hoàn thiện `hmm_predict.py --test_dir` cho buổi thi. | • Viết mục BT4 + hướng dẫn chạy test tại chỗ.• Kiểm tra chéo toàn bộ số liệu giữa code, báo cáo và slide; chạy diễn tập demo ngày thi.                      |
 
 ---
 
@@ -89,8 +89,8 @@ SpeechRecognition/
 
 | Giai đoạn                           | Thời gian     | Mục tiêu hoàn thành                                                                                                                                                                               |
 | :------------------------------------ | :------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mốc 1: Khóa Core**          | 02/12 – 03/12 | TV1 và TV2 hoàn thiện toàn bộ 5 file trong `src/core/`, tạo Pull Request merge vào `main`. TV3 hoàn thiện `dataset_words.py`.                                                          |
-| **Mốc 2: Thực nghiệm**       | 04/12 – 07/12 | • TV1 chốt số liệu & biểu đồ BT1, BT2.• TV2 chốt bảng CV, biểu đồ hội tụ EM & kết quả test BT3.• TV3 chốt 52 checkpoint `models/bt4/*.pkl` & ma trận nhầm lẫn validation BT4. |
+| **Mốc 1: Khóa Core**          | 02/12 – 03/12 | TV1 và TV2 hoàn thiện toàn bộ 5 file trong `src/core/`, tạo Pull Request merge vào `main`. TV3 hoàn thiện `dataset.py`.                                                          |
+| **Mốc 2: Thực nghiệm**       | 04/12 – 07/12 | • TV1 chốt số liệu & biểu đồ BT1, BT2.• TV2 chốt bảng CV, biểu đồ hội tụ EM & kết quả test BT3.• TV3 chốt 52 mô hình trong `models/bt4/model.npz` & ma trận nhầm lẫn validation BT4. |
 | **Mốc 3: Báo cáo & Slide**   | 08/12 – 09/12 | Từng thành viên điền số liệu, ảnh kết quả và phân tích lỗi vào phần báo cáo và slide được phân công.                                                                          |
 | **Mốc 4: Tổng duyệt & Nộp** | 10/12 – 11/12 | Chạy thử lệnh kiểm thử BT4 giả lập ngày thi; rà soát giới hạn $\le 20$ trang PDF; nộp bài trước **20h00 ngày 11/12/2026**.                                                   |
 
@@ -115,7 +115,7 @@ git config user.email "<Email_GitHub_Cua_Ban>"
 main (nhánh ổn định, chỉ nhận code qua Pull Request)
  ├── feat/core-bt1-bt2   (TV1)
  ├── feat/utils-bt3      (TV2)
- └── feat/bt4-words      (TV3)
+ └── feat/bt4-dat        (TV3)
 ```
 
 * **Khởi tạo nhánh cá nhân từ `main`:**
@@ -181,10 +181,16 @@ pip install -r requirements.txt
   # Bước 2: Đánh giá trên tập kiểm thử (14 speakers - 70 file)
   python -m src.bt3_hmm_vowels.hmm_predict --test_dir data/NguyenAmKiemThu-16k
   ```
-* **Bài 4 (Nhận dạng 52 từ đơn rời rạc — MFCC 39 chiều & HMM):**
-  ```bash
-  # Bước 1: Huấn luyện và tinh chỉnh siêu tham số trên 20 speakers (A-T)
-  python -m src.bt4_hmm_words.hmm_train --train_dir data/BT4_Words_Train
-  # Bước 2: Chạy kiểm thử tại chỗ với thư mục test GV cung cấp đầu buổi thi
-  python -m src.bt4_hmm_words.hmm_predict --test_dir <DUONG_DAN_THU_MUC_TEST_GV_PHAT>
+* **Bài 4 (Nhận dạng 52 từ rời rạc bằng MFCC 39 chiều và GMM–HMM)**
+
+  Trịnh Minh Đạt phụ trách bản chạy chính. Mô hình dùng 5 trạng thái và 3 Gaussian mỗi trạng thái, đạt **86,25% (897/1.040 WAV)** trên 5 fold tách theo người nói. Hai bước bổ sung trước GMM–HMM là lọc 100–3.900 Hz và trừ trung bình MFCC C₁–C₁₂ theo từng WAV. Bài 4 chạy trực tiếp từ bộ từ `data/BT4_Words_Train` và mô hình đã lưu tại `models/bt4/model.npz`.
+
+  ```powershell
+  # Đánh giá khi nhận thư mục test của giảng viên
+  python -X utf8 -m src.bt4_hmm_words.hmm_predict --test_dir "<THU_MUC_TEST>"
+
+  # Huấn luyện lại nếu cần tái tạo bảng 9 cấu hình và mô hình
+  python -X utf8 -m src.bt4_hmm_words.hmm_train
   ```
+
+  Dùng `--labels_csv <file>` với bảng hai cột `file,label` nếu nhãn chuẩn được phát riêng. Kết quả kiểm thử ghi vào `outputs/bt4_pred`, gồm dự đoán từng WAV, accuracy và ma trận nhầm lẫn khi có nhãn, cùng hình Viterbi của năm WAV lấy mẫu. Xem [bảng 9 cấu hình](outputs/bt4/cv_summary.csv), [đồ thị hội tụ EM](outputs/bt4/em_convergence.png) và [thử nghiệm bỏ từng thành phần](outputs/bt4/single_hmm_ablation.csv).
