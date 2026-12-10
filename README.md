@@ -193,4 +193,4 @@ pip install -r requirements.txt
   python -X utf8 -m src.bt4_hmm_words.hmm_train
   ```
 
-  Dùng `--labels_csv <file>` với bảng hai cột `file,label` nếu nhãn chuẩn được phát riêng. Kết quả kiểm thử ghi vào `outputs/bt4_pred`, gồm dự đoán từng WAV, accuracy và ma trận nhầm lẫn khi có nhãn, cùng hình Viterbi của năm WAV lấy mẫu. Xem [bảng 9 cấu hình](outputs/bt4/cv_summary.csv), [đồ thị hội tụ EM](outputs/bt4/em_convergence.png) và [thử nghiệm bỏ từng thành phần](outputs/bt4/single_hmm_ablation.csv).
+  Dùng `--labels_csv <file>` với bảng hai cột `file,label` nếu nhãn chuẩn được phát riêng. Kết quả kiểm thử ghi vào `outputs/bt4_pred`, gồm dự đoán từng WAV, accuracy và ma trận nhầm lẫn khi có nhãn, cùng hình Viterbi của năm WAV lấy mẫu. Hình [5 mẫu Viterbi trên validation](outputs/bt4/validation/viterbi_5_samples.png) minh họa các dự đoán ngoài fold. Khi chạy bộ kiểm thử chính thức, chương trình lấy 5 mẫu từ bộ kiểm thử để tạo hình tương ứng. Xem [bảng 9 cấu hình](outputs/bt4/cv_summary.csv), [đồ thị hội tụ EM](outputs/bt4/em_convergence.png) và [thử nghiệm bỏ từng thành phần](outputs/bt4/single_hmm_ablation.csv).

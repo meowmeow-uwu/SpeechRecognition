@@ -56,8 +56,9 @@ def write_predictions(output, records, features, indices, predictions, banks, la
             for (truth, guess), count in errors.most_common(10)
         ],
     }
-    examples = random.Random(seed).sample(list(indices), k=min(5, len(indices)))
-    summary["viterbi_samples"] = [records[i].path.name for i in examples]
+    sample_positions = random.Random(seed).sample(range(len(rows)), k=min(5, len(rows)))
+    examples = [indices[position] for position in sample_positions]
+    summary["viterbi_samples"] = [rows[position][0] for position in sample_positions]
     if labeled:
         matrix = confusion_matrix([row[2] for row in labeled], [row[4] for row in labeled], labels=codes)
         write_csv(output / "confusion_counts.csv", ["true / predicted", *codes],
@@ -69,25 +70,22 @@ def write_predictions(output, records, features, indices, predictions, banks, la
         write_json(output / "metrics.json", summary)
     state_dir = output / "viterbi"
     state_dir.mkdir(exist_ok=True)
-    if exam:
-        fig, axes = plt.subplots(len(examples), 2, figsize=(12, 2.5 * len(examples)), squeeze=False,
-                                 sharex="row", layout="constrained")
+    fig, axes = plt.subplots(len(examples), 2, figsize=(12, 2.5 * len(examples)), squeeze=False,
+                             sharex="row", layout="constrained")
     for number, index in enumerate(examples, 1):
         item = records[index]
         predicted, _, fold = predictions[index]
         bank = banks[fold]
         states = decode(bank, predicted, features[index].frames) + 1
         path = state_dir / f"{number:02d}_{item.path.stem}"
-        if exam:
-            draw_path(axes[number - 1], path, item, features[index], predicted, labels[predicted],
-                      states, bank.means.shape[1])
-        else:
+        draw_path(axes[number - 1], path, item, features[index], predicted, labels[predicted],
+                  states, bank.means.shape[1])
+        if not exam:
             plot_path(path, item, features[index], predicted, labels[predicted], states,
                       bank.means.shape[1], split)
-    if exam:
-        fig.suptitle(split)
-        fig.savefig(output / "viterbi_5_samples.png", dpi=160)
-        plt.close(fig)
+    fig.suptitle(split)
+    fig.savefig(output / "viterbi_5_samples.png", dpi=160)
+    plt.close(fig)
     return summary
 
 
