@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
@@ -106,6 +106,27 @@ def extract_plp_frames(
     return plp_frames
 
 
+def _l2_normalize_rows(arr: np.ndarray) -> np.ndarray:
+    norms = np.maximum(np.linalg.norm(arr, axis=1, keepdims=True), 1e-12)
+    return arr / norms
+
+
+def _cluster_distance(
+    vec: np.ndarray,
+    centers: np.ndarray,
+    variances: np.ndarray,
+    distance_mode: str,
+) -> float:
+    """Compute minimum distance from a 1D vector to a vowel's cluster centers."""
+    if distance_mode == "spherical_cosine":
+        v_norm = vec / max(float(np.linalg.norm(vec)), 1e-12)
+        return float(np.min(1.0 - centers @ v_norm))
+    if distance_mode == "mahalanobis":
+        diff_sq = (centers - vec[np.newaxis, :]) ** 2
+        return float(np.min(np.sqrt(np.sum(diff_sq / variances, axis=1))))
+    return float(np.min(np.linalg.norm(centers - vec[np.newaxis, :], axis=1)))
+
+
 def evaluate_frame_feature_kmeans(
     train_samples: list[VowelSample],
     test_samples: list[VowelSample],
@@ -113,8 +134,11 @@ def evaluate_frame_feature_kmeans(
     experiment_name: str,
     feature_label: str,
     k_values: list[int],
+    distance_mode: str = "euclidean",
+    evaluation_mode: str = "mean",
 ) -> list[dict[str, object]]:
-    """Run Baseline (K=1) and K-Means (K>=2) evaluation for a given frame extractor."""
+    """Run Baseline (K=1) and K-Means (K>=2) with configurable distance and voting."""
+    spherical = distance_mode == "spherical_cosine"
     train_frames: dict[str, list[np.ndarray]] = defaultdict(list)
     train_means: dict[str, list[np.ndarray]] = defaultdict(list)
 
@@ -122,38 +146,77 @@ def evaluate_frame_feature_kmeans(
         y_act, _ = extract_speech_segment(sample.signal, sr=sample.sr)
         y_stb = get_stable_region(y_act)
         frames = frame_extractor(y_stb, sample.sr)
+        if spherical:
+            frames = _l2_normalize_rows(frames)
         train_frames[sample.vowel].append(frames)
         train_means[sample.vowel].append(np.mean(frames, axis=0))
 
-    test_vecs: list[tuple[VowelSample, np.ndarray]] = []
+    test_data: list[tuple[VowelSample, np.ndarray]] = []
     for sample in test_samples:
         y_act, _ = extract_speech_segment(sample.signal, sr=sample.sr)
         y_stb = get_stable_region(y_act)
         frames = frame_extractor(y_stb, sample.sr)
-        test_vecs.append((sample, np.mean(frames, axis=0)))
+        if spherical:
+            frames = _l2_normalize_rows(frames)
+        test_data.append((sample, frames))
 
+    dist_label_map = {
+        "euclidean": "Euclidean",
+        "spherical_cosine": "Spherical K-Means (Cosine)",
+        "mahalanobis": "Mahalanobis (Diag Var)",
+    }
+    eval_label = "Frame Majority Voting" if evaluation_mode == "majority_vote" else "Utterance Mean"
     labels = list(VOWELS)
     rows: list[dict[str, object]] = []
 
     for k in k_values:
         prototypes: dict[str, np.ndarray] = {}
+        variances: dict[str, np.ndarray] = {}
+
         for vowel in VOWELS:
+            all_frames = np.vstack(train_frames[vowel])
+            global_var = np.var(all_frames, axis=0) + 1e-4
+
             if k == 1:
-                prototypes[vowel] = np.mean(train_means[vowel], axis=0)[np.newaxis, :]
+                center = np.mean(train_means[vowel], axis=0)[np.newaxis, :]
+                prototypes[vowel] = _l2_normalize_rows(center) if spherical else center
+                variances[vowel] = global_var[np.newaxis, :]
             else:
-                all_frames = np.vstack(train_frames[vowel])
                 km = KMeans(n_clusters=k, random_state=42, n_init=10)
                 km.fit(all_frames)
-                prototypes[vowel] = np.asarray(km.cluster_centers_, dtype=np.float64)
+                centers = np.asarray(km.cluster_centers_, dtype=np.float64)
+                prototypes[vowel] = _l2_normalize_rows(centers) if spherical else centers
+
+                cluster_vars = []
+                for ci in range(k):
+                    pts = all_frames[km.labels_ == ci]
+                    cluster_vars.append(
+                        (np.var(pts, axis=0) + 1e-4) if pts.shape[0] > 1 else global_var
+                    )
+                variances[vowel] = np.asarray(cluster_vars, dtype=np.float64)
 
         records = []
-        for sample, test_vec in test_vecs:
-            pred = min(
-                labels,
-                key=lambda v: float(
-                    np.min(np.linalg.norm(prototypes[v] - test_vec[np.newaxis, :], axis=1))
-                ),
-            )
+        for sample, frames in test_data:
+            if evaluation_mode == "majority_vote":
+                votes: Counter[str] = Counter()
+                for frame_vec in frames:
+                    frame_pred = min(
+                        labels,
+                        key=lambda v: _cluster_distance(
+                            frame_vec, prototypes[v], variances[v], distance_mode
+                        ),
+                    )
+                    votes[frame_pred] += 1
+                pred = votes.most_common(1)[0][0]
+            else:
+                test_vec = np.mean(frames, axis=0)
+                pred = min(
+                    labels,
+                    key=lambda v: _cluster_distance(
+                        test_vec, prototypes[v], variances[v], distance_mode
+                    ),
+                )
+
             records.append(
                 {
                     "file": sample.filepath.name,
@@ -165,12 +228,17 @@ def evaluate_frame_feature_kmeans(
 
         accuracy, _ = evaluate_predictions(records, labels=labels, save_csv_path=None)
         correct_count = sum(1 for r in records if r["true"] == r["pred"])
+        cluster_desc = (
+            f"Baseline ({dist_label_map[distance_mode]})"
+            if k == 1
+            else f"K-Means ({dist_label_map[distance_mode]})"
+        )
         rows.append(
             {
                 "Experiment": experiment_name,
                 "Feature": feature_label,
-                "Clustering / Distance": "Baseline Mean (Euclidean)" if k == 1 else "K-Means (Euclidean)",
-                "Evaluation": "Utterance Mean",
+                "Clustering / Distance": cluster_desc,
+                "Evaluation": eval_label,
                 "K": k,
                 "Correct": correct_count,
                 "Total": len(records),
@@ -182,7 +250,7 @@ def evaluate_frame_feature_kmeans(
 
 
 def main() -> None:
-    """Run Experiments 1 & 2: Liftering/No-c0 and PLP-13 vs MFCC-13."""
+    """Run all three BT2 extension experiments and save ablation_bt2.csv."""
     output_dir = Path("outputs/bt2")
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -192,48 +260,52 @@ def main() -> None:
     lifter_w = bandpass_lifter_weights(n_ceps=12, lifter_l=22.0)
     k_values = [1, 2, 3, 4, 5]
 
-    configs: list[tuple[str, str, Callable[[np.ndarray, int], np.ndarray]]] = [
-        (
-            "Exp1: Drop c0 & Liftering",
-            "MFCC-13 (Baseline)",
-            lambda y, sr: extract_mfcc_frames(y, sr=sr, n_mfcc=13),
-        ),
-        (
-            "Exp1: Drop c0 & Liftering",
-            "MFCC-12 (no c0)",
-            lambda y, sr: extract_mfcc_frames(y, sr=sr, n_mfcc=13)[:, 1:],
-        ),
-        (
-            "Exp1: Drop c0 & Liftering",
-            "MFCC-12 (no c0) + Lifter(L=22)",
-            lambda y, sr: extract_mfcc_frames(y, sr=sr, n_mfcc=13)[:, 1:] * lifter_w[np.newaxis, :],
-        ),
-        (
-            "Exp2: PLP-13 vs MFCC-13",
-            "PLP-13",
-            lambda y, sr: extract_plp_frames(y, sr=sr, n_plp=13),
-        ),
-        (
-            "Exp2: PLP-13 vs MFCC-13",
-            "PLP-12 (no c0) + Lifter(L=22)",
-            lambda y, sr: extract_plp_frames(y, sr=sr, n_plp=13)[:, 1:] * lifter_w[np.newaxis, :],
-        ),
+    mfcc13 = lambda y, sr: extract_mfcc_frames(y, sr=sr, n_mfcc=13)
+    mfcc12 = lambda y, sr: extract_mfcc_frames(y, sr=sr, n_mfcc=13)[:, 1:]
+    mfcc12_lift = (
+        lambda y, sr: extract_mfcc_frames(y, sr=sr, n_mfcc=13)[:, 1:] * lifter_w[np.newaxis, :]
+    )
+    plp13 = lambda y, sr: extract_plp_frames(y, sr=sr, n_plp=13)
+    plp12_lift = (
+        lambda y, sr: extract_plp_frames(y, sr=sr, n_plp=13)[:, 1:] * lifter_w[np.newaxis, :]
+    )
+
+    runs: list[tuple[str, str, Callable[[np.ndarray, int], np.ndarray], str, str]] = [
+        ("Exp1: Drop c0 & Liftering", "MFCC-13 (Baseline)", mfcc13, "euclidean", "mean"),
+        ("Exp1: Drop c0 & Liftering", "MFCC-12 (no c0)", mfcc12, "euclidean", "mean"),
+        ("Exp1: Drop c0 & Liftering", "MFCC-12 (no c0) + Lifter(L=22)", mfcc12_lift, "euclidean", "mean"),
+        ("Exp2: PLP-13 vs MFCC-13", "PLP-13", plp13, "euclidean", "mean"),
+        ("Exp2: PLP-13 vs MFCC-13", "PLP-12 (no c0) + Lifter(L=22)", plp12_lift, "euclidean", "mean"),
+        ("Exp3: Spherical, Mahal & Voting", "MFCC-13", mfcc13, "euclidean", "majority_vote"),
+        ("Exp3: Spherical, Mahal & Voting", "MFCC-13", mfcc13, "spherical_cosine", "mean"),
+        ("Exp3: Spherical, Mahal & Voting", "MFCC-13", mfcc13, "spherical_cosine", "majority_vote"),
+        ("Exp3: Spherical, Mahal & Voting", "MFCC-13", mfcc13, "mahalanobis", "mean"),
+        ("Exp3: Spherical, Mahal & Voting", "MFCC-13", mfcc13, "mahalanobis", "majority_vote"),
     ]
 
     all_rows: list[dict[str, object]] = []
-    for exp_name, feat_label, extractor in configs:
+    for exp_name, feat_label, extractor, dist_mode, eval_mode in runs:
         all_rows.extend(
             evaluate_frame_feature_kmeans(
-                train_samples, test_samples, extractor, exp_name, feat_label, k_values
+                train_samples=train_samples,
+                test_samples=test_samples,
+                frame_extractor=extractor,
+                experiment_name=exp_name,
+                feature_label=feat_label,
+                k_values=k_values,
+                distance_mode=dist_mode,
+                evaluation_mode=eval_mode,
             )
         )
 
     save_summary_table(all_rows, output_dir / "ablation_bt2.csv")
     for row in all_rows:
         print(
-            f"  {row['Experiment']:26s} | {row['Feature']:30s} | K={row['K']} | "
+            f"  {row['Experiment']:30s} | {row['Feature']:30s} | "
+            f"{row['Clustering / Distance']:34s} | {row['Evaluation']:21s} | K={row['K']} | "
             f"{row['Correct']}/{row['Total']} ({row['Accuracy (%)']:.2f}%)"
         )
+    print(f"[BT2-Ext] Saved ablation_bt2.csv to {output_dir.resolve()}")
 
 
 if __name__ == "__main__":

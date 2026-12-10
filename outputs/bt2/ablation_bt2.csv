@@ -1,26 +1,51 @@
 ﻿Experiment,Feature,Clustering / Distance,Evaluation,K,Correct,Total,Accuracy (%)
-Exp1: Drop c0 & Liftering,MFCC-13 (Baseline),Baseline Mean (Euclidean),Utterance Mean,1,56,70,80.0
+Exp1: Drop c0 & Liftering,MFCC-13 (Baseline),Baseline (Euclidean),Utterance Mean,1,56,70,80.0
 Exp1: Drop c0 & Liftering,MFCC-13 (Baseline),K-Means (Euclidean),Utterance Mean,2,64,70,91.43
 Exp1: Drop c0 & Liftering,MFCC-13 (Baseline),K-Means (Euclidean),Utterance Mean,3,57,70,81.43
 Exp1: Drop c0 & Liftering,MFCC-13 (Baseline),K-Means (Euclidean),Utterance Mean,4,63,70,90.0
 Exp1: Drop c0 & Liftering,MFCC-13 (Baseline),K-Means (Euclidean),Utterance Mean,5,61,70,87.14
-Exp1: Drop c0 & Liftering,MFCC-12 (no c0),Baseline Mean (Euclidean),Utterance Mean,1,66,70,94.29
+Exp1: Drop c0 & Liftering,MFCC-12 (no c0),Baseline (Euclidean),Utterance Mean,1,66,70,94.29
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0),K-Means (Euclidean),Utterance Mean,2,63,70,90.0
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0),K-Means (Euclidean),Utterance Mean,3,66,70,94.29
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0),K-Means (Euclidean),Utterance Mean,4,65,70,92.86
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0),K-Means (Euclidean),Utterance Mean,5,63,70,90.0
-Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),Baseline Mean (Euclidean),Utterance Mean,1,65,70,92.86
+Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),Baseline (Euclidean),Utterance Mean,1,65,70,92.86
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,2,62,70,88.57
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,3,65,70,92.86
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,4,65,70,92.86
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,5,63,70,90.0
-Exp2: PLP-13 vs MFCC-13,PLP-13,Baseline Mean (Euclidean),Utterance Mean,1,48,70,68.57
+Exp2: PLP-13 vs MFCC-13,PLP-13,Baseline (Euclidean),Utterance Mean,1,48,70,68.57
 Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,2,53,70,75.71
 Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,3,61,70,87.14
 Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,4,53,70,75.71
 Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,5,60,70,85.71
-Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),Baseline Mean (Euclidean),Utterance Mean,1,65,70,92.86
+Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),Baseline (Euclidean),Utterance Mean,1,65,70,92.86
 Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,2,65,70,92.86
 Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,3,64,70,91.43
 Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,4,63,70,90.0
 Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,5,67,70,95.71
+"Exp3: Spherical, Mahal & Voting",MFCC-13,Baseline (Euclidean),Frame Majority Voting,1,57,70,81.43
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Euclidean),Frame Majority Voting,2,63,70,90.0
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Euclidean),Frame Majority Voting,3,58,70,82.86
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Euclidean),Frame Majority Voting,4,64,70,91.43
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Euclidean),Frame Majority Voting,5,60,70,85.71
+"Exp3: Spherical, Mahal & Voting",MFCC-13,Baseline (Spherical K-Means (Cosine)),Utterance Mean,1,62,70,88.57
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Utterance Mean,2,63,70,90.0
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Utterance Mean,3,63,70,90.0
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Utterance Mean,4,61,70,87.14
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Utterance Mean,5,60,70,85.71
+"Exp3: Spherical, Mahal & Voting",MFCC-13,Baseline (Spherical K-Means (Cosine)),Frame Majority Voting,1,63,70,90.0
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Frame Majority Voting,2,63,70,90.0
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Frame Majority Voting,3,63,70,90.0
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Frame Majority Voting,4,62,70,88.57
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Spherical K-Means (Cosine)),Frame Majority Voting,5,62,70,88.57
+"Exp3: Spherical, Mahal & Voting",MFCC-13,Baseline (Mahalanobis (Diag Var)),Utterance Mean,1,65,70,92.86
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Utterance Mean,2,65,70,92.86
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Utterance Mean,3,59,70,84.29
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Utterance Mean,4,60,70,85.71
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Utterance Mean,5,61,70,87.14
+"Exp3: Spherical, Mahal & Voting",MFCC-13,Baseline (Mahalanobis (Diag Var)),Frame Majority Voting,1,64,70,91.43
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Frame Majority Voting,2,64,70,91.43
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Frame Majority Voting,3,61,70,87.14
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Frame Majority Voting,4,59,70,84.29
+"Exp3: Spherical, Mahal & Voting",MFCC-13,K-Means (Mahalanobis (Diag Var)),Frame Majority Voting,5,63,70,90.0
