@@ -14,3 +14,13 @@ Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utt
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,3,65,70,92.86
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,4,65,70,92.86
 Exp1: Drop c0 & Liftering,MFCC-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,5,63,70,90.0
+Exp2: PLP-13 vs MFCC-13,PLP-13,Baseline Mean (Euclidean),Utterance Mean,1,48,70,68.57
+Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,2,53,70,75.71
+Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,3,61,70,87.14
+Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,4,53,70,75.71
+Exp2: PLP-13 vs MFCC-13,PLP-13,K-Means (Euclidean),Utterance Mean,5,60,70,85.71
+Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),Baseline Mean (Euclidean),Utterance Mean,1,65,70,92.86
+Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,2,65,70,92.86
+Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,3,64,70,91.43
+Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,4,63,70,90.0
+Exp2: PLP-13 vs MFCC-13,PLP-12 (no c0) + Lifter(L=22),K-Means (Euclidean),Utterance Mean,5,67,70,95.71
