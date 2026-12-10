@@ -1,0 +1,16 @@
+﻿Feature,Band,Distance Metric,Correct,Total,Accuracy (%)
+FFT (N_FFT=512),0-8000 Hz (Full),Euclidean,62,70,88.57
+FFT (N_FFT=512),0-8000 Hz (Full),Cosine,62,70,88.57
+FFT (N_FFT=512),0-8000 Hz (Full),Manhattan (L1),61,70,87.14
+FFT (N_FFT=512),0-8000 Hz (Full),Itakura-Saito,58,70,82.86
+FFT (N_FFT=512),0-4000 Hz (Formant),Itakura-Saito,63,70,90.0
+"MVDR (p=12, N_FFT=512)",0-8000 Hz (Full),Euclidean,61,70,87.14
+"MVDR (p=12, N_FFT=512)",0-8000 Hz (Full),Cosine,61,70,87.14
+"MVDR (p=12, N_FFT=512)",0-8000 Hz (Full),Manhattan (L1),61,70,87.14
+"MVDR (p=12, N_FFT=512)",0-8000 Hz (Full),Itakura-Saito,47,70,67.14
+"MVDR (p=12, N_FFT=512)",0-4000 Hz (Formant),Itakura-Saito,56,70,80.0
+"MVDR (p=16, N_FFT=512)",0-8000 Hz (Full),Euclidean,62,70,88.57
+"MVDR (p=16, N_FFT=512)",0-8000 Hz (Full),Cosine,62,70,88.57
+"MVDR (p=16, N_FFT=512)",0-8000 Hz (Full),Manhattan (L1),60,70,85.71
+"MVDR (p=16, N_FFT=512)",0-8000 Hz (Full),Itakura-Saito,47,70,67.14
+"MVDR (p=16, N_FFT=512)",0-4000 Hz (Formant),Itakura-Saito,56,70,80.0

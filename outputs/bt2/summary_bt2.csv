@@ -1,0 +1,6 @@
+﻿K,Mode,Correct,Total,Accuracy (%)
+1,Baseline (Mean),56,70,80.0
+2,K-Means (K=2),64,70,91.43
+3,K-Means (K=3),57,70,81.43
+4,K-Means (K=4),63,70,90.0
+5,K-Means (K=5),61,70,87.14
