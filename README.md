@@ -1,15 +1,15 @@
 # Thông tin học phần
 
-- **Tên học phần:** `[MOCK - điền tên học phần]`
-- **Lớp học phần:** `[MOCK - điền mã lớp học phần]`
-- **Tên đề tài/bài tập:** `[MOCK - điền tên đề tài/bài tập]`
+- **Tên học phần:** `Xử lý tiếng nói`
+- **Lớp học phần:** `23Nh14`
+- **Tên đề tài/bài tập:** `Nhận dạng 5 nguyên âm bằng FFT, MFCC/K-Means và HMM; nhận dạng 52 từ đơn rời rạc bằng MFCC/HMM.`
 - **Thành viên:**
 
   | Họ tên | GitHub ID |
   | --- | --- |
-  | `[MOCK - thành viên 1]` | `[@github-id]` |
-  | `[MOCK - thành viên 2]` | `[@github-id]` |
-  | `[MOCK - thành viên 3]` | `[@github-id]` |
+  | `Hoàng Nguyễn Tài Danh` | `meowmeow-uwu` |
+  | `Nguyễn Hữu Minh Quân` | `Violetta147` |
+  | `Trịnh Minh Đạt` | `MinhDat-AO` |
 
 # Nhận dạng tiếng nói
 

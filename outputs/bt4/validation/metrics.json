@@ -1,0 +1,141 @@
+{
+  "split": "Validation theo người nói",
+  "recordings": 1040,
+  "correct": 897,
+  "accuracy_pct": 86.25,
+  "speakers": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T"
+  ],
+  "most_confused": [
+    {
+      "true_id": "VC036",
+      "true_word": "Mục",
+      "predicted_id": "VC038",
+      "predicted_word": "Một",
+      "count": 6
+    },
+    {
+      "true_id": "VC005",
+      "true_word": "Đầu",
+      "predicted_id": "VC028",
+      "predicted_word": "Đúng",
+      "count": 3
+    },
+    {
+      "true_id": "VC007",
+      "true_word": "Kế",
+      "predicted_id": "VC049",
+      "predicted_word": "I",
+      "count": 3
+    },
+    {
+      "true_id": "VC016",
+      "true_word": "To",
+      "predicted_id": "VC041",
+      "predicted_word": "Bốn",
+      "count": 3
+    },
+    {
+      "true_id": "VC043",
+      "true_word": "Sáu",
+      "predicted_id": "VC027",
+      "predicted_word": "Xong",
+      "count": 3
+    },
+    {
+      "true_id": "VC003",
+      "true_word": "Vào",
+      "predicted_id": "VC040",
+      "predicted_word": "Ba",
+      "count": 3
+    },
+    {
+      "true_id": "VC048",
+      "true_word": "E",
+      "predicted_id": "VC047",
+      "predicted_word": "A",
+      "count": 2
+    },
+    {
+      "true_id": "VC015",
+      "true_word": "Tăng",
+      "predicted_id": "VC045",
+      "predicted_word": "Tám",
+      "count": 2
+    },
+    {
+      "true_id": "VC012",
+      "true_word": "Tiếp",
+      "predicted_id": "VC030",
+      "predicted_word": "Giúp",
+      "count": 2
+    },
+    {
+      "true_id": "VC014",
+      "true_word": "Tới",
+      "predicted_id": "VC033",
+      "predicted_word": "Tươi",
+      "count": 2
+    }
+  ],
+  "viterbi_samples": [
+    "E/E21.wav",
+    "A/A52.wav",
+    "K/K44.wav",
+    "J/J34.wav",
+    "I/I42.wav"
+  ],
+  "best_recognized": [
+    {
+      "word_id": "VC006",
+      "word": "Cuối",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC024",
+      "word": "Xóa",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC052",
+      "word": "Thổ địa",
+      "accuracy_pct": 100.0
+    }
+  ],
+  "least_recognized": [
+    {
+      "word_id": "VC007",
+      "word": "Kế",
+      "accuracy_pct": 70.0
+    },
+    {
+      "word_id": "VC036",
+      "word": "Mục",
+      "accuracy_pct": 70.0
+    },
+    {
+      "word_id": "VC045",
+      "word": "Tám",
+      "accuracy_pct": 70.0
+    }
+  ]
+}
