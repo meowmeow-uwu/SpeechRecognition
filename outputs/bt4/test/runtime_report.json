@@ -1,0 +1,164 @@
+{
+  "split": "Kiểm thử BT4",
+  "recordings": 260,
+  "correct": 176,
+  "n_files": 260,
+  "n_labeled": 260,
+  "accuracy_pct": 67.6923076923077,
+  "speakers": [
+    "U",
+    "V",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "most_confused": [
+    {
+      "true_id": "VC016",
+      "true_word": "To",
+      "predicted_id": "VC050",
+      "predicted_word": "O",
+      "count": 3
+    },
+    {
+      "true_id": "VC036",
+      "true_word": "Mục",
+      "predicted_id": "VC038",
+      "predicted_word": "Một",
+      "count": 3
+    },
+    {
+      "true_id": "VC014",
+      "true_word": "Tới",
+      "predicted_id": "VC033",
+      "predicted_word": "Tươi",
+      "count": 3
+    },
+    {
+      "true_id": "VC045",
+      "true_word": "Tám",
+      "predicted_id": "VC003",
+      "predicted_word": "Vào",
+      "count": 2
+    },
+    {
+      "true_id": "VC050",
+      "true_word": "O",
+      "predicted_id": "VC016",
+      "predicted_word": "To",
+      "count": 2
+    },
+    {
+      "true_id": "VC004",
+      "true_word": "Tải",
+      "predicted_id": "VC026",
+      "predicted_word": "Chạy",
+      "count": 2
+    },
+    {
+      "true_id": "VC008",
+      "true_word": "Trước",
+      "predicted_id": "VC024",
+      "predicted_word": "Xóa",
+      "count": 2
+    },
+    {
+      "true_id": "VC019",
+      "true_word": "Lại",
+      "predicted_id": "VC020",
+      "predicted_word": "Lặp",
+      "count": 2
+    },
+    {
+      "true_id": "VC022",
+      "true_word": "Chậm",
+      "predicted_id": "VC026",
+      "predicted_word": "Chạy",
+      "count": 2
+    },
+    {
+      "true_id": "VC027",
+      "true_word": "Xong",
+      "predicted_id": "VC043",
+      "predicted_word": "Sáu",
+      "count": 2
+    }
+  ],
+  "viterbi_samples": [
+    "V/V06.wav",
+    "U/U13.wav",
+    "X/X37.wav",
+    "X/X22.wav",
+    "X/X11.wav"
+  ],
+  "best_recognized": [
+    {
+      "word_id": "VC006",
+      "word": "Cuối",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC018",
+      "word": "Nhỏ",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC024",
+      "word": "Xóa",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC028",
+      "word": "Đúng",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC032",
+      "word": "Ngày",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC033",
+      "word": "Tươi",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC040",
+      "word": "Ba",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC046",
+      "word": "Chín",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC051",
+      "word": "U",
+      "accuracy_pct": 100.0
+    },
+    {
+      "word_id": "VC052",
+      "word": "Thổ địa",
+      "accuracy_pct": 100.0
+    }
+  ],
+  "least_recognized": [
+    {
+      "word_id": "VC011",
+      "word": "Đọc",
+      "accuracy_pct": 20.0
+    },
+    {
+      "word_id": "VC016",
+      "word": "To",
+      "accuracy_pct": 20.0
+    },
+    {
+      "word_id": "VC045",
+      "word": "Tám",
+      "accuracy_pct": 20.0
+    }
+  ],
+  "runtime_seconds": 10.6037639999995
+}
